@@ -9,6 +9,17 @@ Copy `.env.example` to `.env` in the repository root. Register your own Telegram
 Run `npm run login -w @studbrowse/api` to authorize the owner account and obtain TELEGRAM_SESSION. Store it in your server secrets. Never commit credentials or share login codes. Run `npm start` to start the service. Parent controls are at /manage/ on the service address. Create an account, generate a pairing code, then run `npm run desktop` and pair the browser.
 
 ## Storage
+The owner setup page is available at `/owner` on the API service. Set
+`OWNER_PASSWORD` and a stable 32-byte hex `STORAGE_KEY` in server secrets.
+After unlocking, enter the Telegram API ID, API hash, phone number and private
+channel identifier. Complete Telegram's code and optional two-step password
+challenge. The resulting session is encrypted in `OWNER_CONFIG_PATH`.
+
+For Railway, mount a persistent volume and set `OWNER_CONFIG_PATH` to a file
+on that volume. Enable HTTPS and set `NODE_ENV=production`. Keep the storage
+key backed up separately. The public Vercel site does not host this setup page.
+Use a strong unique owner password and rotate it if shared.
+
 GramJS connects to the owner's private channel. The service encrypts its state with AES-256-GCM before sending snapshots. Use a dedicated channel and a single service replica. Telegram is a file store and has latency, rate limits and account restrictions. Keep independent encrypted backups and protect the storage key. This prototype stores account hashes, device tokens as hashes, policies and consented activity in encrypted snapshots. It is unsuitable for public child-data collection until security, consent, deletion and recovery have been independently reviewed.
 
 ## Deployment

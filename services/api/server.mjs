@@ -1,12 +1,18 @@
 import express from 'express';
 import { TelegramStore } from './telegram.mjs';
+import { loadOwner, ownerRoutes } from './owner.mjs';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const app=express(), store=new TelegramStore();
-await store.connect();
+await loadOwner();
+let ready=false;
+async function activate(){await store.connect();ready=true}
+if(process.env.TELEGRAM_SESSION) await activate();
 app.disable('x-powered-by');
 app.use(express.json({limit:'32kb'}));
 app.use((req,res,next)=>{res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');next()});
+ownerRoutes(app,activate);
+app.use('/v1',(req,res,next)=>ready?next():res.status(503).json({error:'Owner setup required'}));
 const token=()=>randomBytes(32).toString('hex');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 function passwordHash(p) {const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(p,salt,64).toString('hex')}
