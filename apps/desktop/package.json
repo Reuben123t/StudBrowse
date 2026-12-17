@@ -1,0 +1,40 @@
+{
+  "name": "@studbrowse/desktop",
+  "private": true,
+  "type": "module",
+  "main": "build/main.mjs",
+  "scripts": {
+    "start": "electron main.mjs",
+    "build": "node build.mjs",
+    "package": "npm run build && electron-builder"
+  },
+  "dependencies": {
+    "@studbrowse/policy": "*"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "build": {
+    "appId": "org.studbrowse.desktop",
+    "productName": "StudBrowse",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "build/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    }
+  },
+  "version": "0.1.0",
+  "description": "StudBrowse family browser",
+  "author": "StudBrowse"
+}

@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.session
+*.session-*
+*.log
+dist/
+build/
+.gradle/
+local.properties
+*.jks
+*.keystore
+.vercel/
+services/api/data/
