@@ -61,6 +61,18 @@ app.post('/v1/pair',async(req,res)=>{
  res.json({id,token:secret});
 });
 app.get('/v1/policy',(req,res)=>{const d=device(req);if(!d)return res.sendStatus(401);res.json({...d.policy,grants:(d.grants||[]).filter(g=>g.expires>Date.now())})});
+app.get('/v1/search',async(req,res)=>{
+ if(!device(req))return res.sendStatus(401);
+ const q=String(req.query.q||'').trim().slice(0,200);
+ if(!q)return res.json({results:[]});
+ if(!process.env.BRAVE_SEARCH_KEY)return res.status(503).json({error:'Search provider not configured'});
+ const url=new URL('https://api.search.brave.com/res/v1/web/search');
+ url.searchParams.set('q',q);url.searchParams.set('safesearch','strict');
+ const response=await fetch(url,{headers:{'X-Subscription-Token':process.env.BRAVE_SEARCH_KEY,Accept:'application/json'},signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return res.status(502).json({error:'Search unavailable'});
+ const data=await response.json();
+ res.json({results:(data.web?.results||[]).slice(0,15).map(({title,url,description})=>({title,url,description}))});
+});
 app.post('/v1/requests',async(req,res)=>{
  const d=device(req), domain=String(req.body.domain||'').toLowerCase();
  if(!d)return res.sendStatus(401);
@@ -91,11 +103,21 @@ app.put('/v1/devices/:id/policy',async(req,res)=>{
  await store.update(s=>{const d=s.devices.find(d=>d.id===req.params.id&&d.parent===p.id);if(!d)throw Error('Device not found');d.policy=policy});
  res.json(policy);
 });
+app.delete('/v1/devices/:id',async(req,res)=>{
+ const p=parent(req);if(!p)return res.sendStatus(401);
+ await store.update(s=>{
+  const d=s.devices.find(d=>d.id===req.params.id&&d.parent===p.id);
+  if(!d)throw Error('Device unavailable');
+  s.devices=s.devices.filter(x=>x.id!==d.id);
+  s.requests=s.requests.filter(x=>x.device!==d.id);
+ });
+ res.sendStatus(204);
+});
 app.post('/v1/activity',async(req,res)=>{
  const d=device(req);if(!d)return res.sendStatus(401);
  const domain=String(req.body.domain||'').toLowerCase();
  if(!/^[a-z0-9.-]{1,253}$/.test(domain))return res.sendStatus(400);
- await store.update(s=>{s.events=s.events.filter(e=>e.time>Date.now()-30*86400000);s.events.push({parent:d.parent,device:d.id,domain,blocked:req.body.blocked===true,time:Date.now()})});
+ await store.update(s=>{s.events=s.events.filter(e=>e.time>Date.now()-30*86400000);s.events.push({parent:d.parent,device:d.id,domain,blocked:req.body.blocked===true,durationSeconds:Math.max(0,Math.min(300,Number(req.body.durationSeconds)||0)),time:Date.now()})});
  res.sendStatus(204);
 });
 app.delete('/v1/account',async(req,res)=>{

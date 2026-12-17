@@ -25,8 +25,26 @@ GramJS connects to the owner's private channel. The service encrypts its state w
 ## Deployment
 Deploy the service on Railway with the root start command `npm start` and the environment variables above. Use exactly one replica. Deploy the static public site to Vercel using the included vercel.json. Desktop and Android binaries must be built and released before download links are enabled.
 
-## Limitations
-The desktop prototype applies domain rules and attempts to filter resource requests. Category lists are curated and incomplete. Google Search is blocked when AI restrictions are on. There is no integrated search provider yet. Screen-time enforcement, comprehensive access requests, hardened enrollment, Android synchronization and signed release builds remain to be completed. Do not use this prototype as a sole child-safety control.
+## Browser builds
+Run `npm run package -w @studbrowse/desktop -- --win` on Windows or
+`npm run package -w @studbrowse/desktop -- --mac` on macOS.
+Install Android SDK 36, JDK 17 and Gradle 8.14.3, then run
+`gradle -p apps/android assembleDebug`. GitHub Actions builds all three
+platforms and uploads artifacts. Production signing requires your own
+platform certificates and Android release keystore.
 
+Pair browsers using a code from `/manage/` and set a local parent PIN.
+Set `BRAVE_SEARCH_KEY` in the API environment to enable traditional web
+search. Search queries are sent to Brave when used.
+
+## Release limitations
+Category lists are curated and incomplete. Google Search is blocked when
+AI restrictions are on. Filtering applies inside StudBrowse only. Offline
+devices retain cached policies until they reconnect. Windows installers
+and Android debug APKs are development builds. macOS needs a macOS build
+runner and signing for distribution. Live Telegram authorization,
+end-to-end device testing and an independent children's privacy and
+security review are required before public use.
 Tele2Drive informed the Telegram connection approach. StudBrowse is an independent implementation.
+
 
