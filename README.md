@@ -1,1 +1,21 @@
 # StudBrowse
+A prototype family browser with category rules and a Telegram-backed service.
+
+## Setup
+Install Node.js 22 or newer, then run `npm install` and `npm test`.
+
+Copy `.env.example` to `.env` in the repository root. Register your own Telegram application at https://my.telegram.org and supply its API ID and hash. Create a private Telegram channel and set TELEGRAM_CHANNEL to its identifier or username. Generate a 32-byte hex STORAGE_KEY with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Keep a secure backup of the key.
+
+Run `npm run login -w @studbrowse/api` to authorize the owner account and obtain TELEGRAM_SESSION. Store it in your server secrets. Never commit credentials or share login codes. Run `npm start` to start the service. Parent controls are at /manage/ on the service address. Create an account, generate a pairing code, then run `npm run desktop` and pair the browser.
+
+## Storage
+GramJS connects to the owner's private channel. The service encrypts its state with AES-256-GCM before sending snapshots. Use a dedicated channel and a single service replica. Telegram is a file store and has latency, rate limits and account restrictions. Keep independent encrypted backups and protect the storage key. This prototype stores account hashes, device tokens as hashes, policies and consented activity in encrypted snapshots. It is unsuitable for public child-data collection until security, consent, deletion and recovery have been independently reviewed.
+
+## Deployment
+Deploy the service on Railway with the root start command `npm start` and the environment variables above. Use exactly one replica. Deploy the static public site to Vercel using the included vercel.json. Desktop and Android binaries must be built and released before download links are enabled.
+
+## Limitations
+The desktop prototype applies domain rules and attempts to filter resource requests. Category lists are curated and incomplete. Google Search is blocked when AI restrictions are on. There is no integrated search provider yet. Screen-time enforcement, comprehensive access requests, hardened enrollment, Android synchronization and signed release builds remain to be completed. Do not use this prototype as a sole child-safety control.
+
+Tele2Drive informed the Telegram connection approach. StudBrowse is an independent implementation.
+

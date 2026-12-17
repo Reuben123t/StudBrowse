@@ -1,0 +1,11 @@
+{
+  "name": "studbrowse",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "services/*", "packages/*"],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "npm start -w @studbrowse/api",
+    "desktop": "npm start -w @studbrowse/desktop"
+  }
+}

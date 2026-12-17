@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm run build -w @studbrowse/site",
+  "outputDirectory": "apps/site/dist",
+  "framework": null
+}

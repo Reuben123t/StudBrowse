@@ -1,0 +1,13 @@
+{
+  "name": "@studbrowse/desktop",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^36.0.0",
+    "@studbrowse/policy": "*"
+  }
+}
